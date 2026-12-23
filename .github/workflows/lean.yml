@@ -1,0 +1,52 @@
+name: Lean CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Get Mathlib cache
+        run: lake exe cache get
+      - name: Build and verify
+        run: |
+          lake build --wfail
+          lake env lean Proof.lean
+      - name: Verify Submission.lean against FtpEvalBench.ADynFarkhiConvexification
+        run: |
+          mkdir -p FtpEvalBench
+          cat << 'EOF' > FtpEvalBench/ADynFarkhiConvexification.lean
+          import Mathlib.Analysis.InnerProductSpace.PiL2
+          import Mathlib.Analysis.Convex.Hull
+          import Mathlib.Topology.MetricSpace.HausdorffDistance
+          namespace Problem
+          noncomputable def convexityDefect {n : ℕ} (A : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
+            Metric.hausdorffDist A (convexHull ℝ A)
+          abbrev Conjecture : Prop :=
+            ∀ n : ℕ, 0 < n →
+              ∀ A B : Set (EuclideanSpace ℝ (Fin n)),
+                A.Nonempty → IsCompact A → B.Nonempty → IsCompact B →
+                  convexityDefect (Set.image2 (· + ·) A B) ^ 2 ≤
+                    convexityDefect A ^ 2 + convexityDefect B ^ 2
+          abbrev Target : Prop := ¬ Conjecture
+          end Problem
+          EOF
+          cat << 'EOF' >> lakefile.toml
+
+          [[lean_lib]]
+          name = "FtpEvalBench"
+
+          [[lean_lib]]
+          name = "Submission"
+          EOF
+          lake build --wfail Submission
+          git checkout -- lakefile.toml
+          rm -rf FtpEvalBench

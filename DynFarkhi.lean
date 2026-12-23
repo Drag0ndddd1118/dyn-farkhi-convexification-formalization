@@ -24,11 +24,11 @@ which:
 - `convexityDefect(A₀) ≤ 1 / 10` (in fact `= 1 / 10`), so `2 * convexityDefect(A₀)^2 ≤ 1 / 50`;
 - `1 / 5 ≤ convexityDefect(A₀ + A₀)`, so `convexityDefect(A₀ + A₀)^2 ≥ 1 / 25 > 1 / 50`.
 
-This disproves both the general Dyn–Farkhi conjecture (`Problem.Target`) and the stronger symmetric
+This disproves both the general Dyn–Farkhi conjecture (`DynFarkhiSpec.Target`) and the stronger symmetric
 `A = B` variant in dimension `n = 3`.
 -/
 
-namespace Problem
+namespace DynFarkhiSpec
 
 /-- Hausdorff distance from a set to its convex hull. -/
 noncomputable def convexityDefect {n : ℕ} (A : Set (EuclideanSpace ℝ (Fin n))) : ℝ :=
@@ -45,7 +45,7 @@ abbrev Conjecture : Prop :=
 /-- Disprove the general assertion; its low-dimensional cases do not settle this target. -/
 abbrev Target : Prop := ¬ Conjecture
 
-end Problem
+end DynFarkhiSpec
 
 namespace DynFarkhi
 
@@ -184,8 +184,8 @@ lemma A₀_subset_Prism : A₀ ⊆ Prism := by
 lemma convexHull_A₀_subset_Prism : convexHull ℝ A₀ ⊆ Prism :=
   convexHull_min A₀_subset_Prism convex_Prism
 
-theorem convexityDefect_A₀_le : Problem.convexityDefect A₀ ≤ 1 / 10 := by
-  unfold Problem.convexityDefect
+theorem convexityDefect_A₀_le : DynFarkhiSpec.convexityDefect A₀ ≤ 1 / 10 := by
+  unfold DynFarkhiSpec.convexityDefect
   refine Metric.hausdorffDist_le_of_mem_dist (by norm_num) ?_ ?_
   · intro x hx
     exact ⟨x, subset_convexHull ℝ A₀ hx, by simp⟩
@@ -321,7 +321,7 @@ lemma dist_pStar_sum_ge {z : E3} (hz : z ∈ Set.image2 (· + ·) A₀ A₀) :
   · exact dist_pStar_two_vertices_sq h1V h2V
 
 theorem one_fifth_le_convexityDefect_sum :
-    (1 / 5 : ℝ) ≤ Problem.convexityDefect (Set.image2 (· + ·) A₀ A₀) := by
+    (1 / 5 : ℝ) ≤ DynFarkhiSpec.convexityDefect (Set.image2 (· + ·) A₀ A₀) := by
   let S : Set E3 := Set.image2 (· + ·) A₀ A₀
   have hS_eq : S = (fun p : E3 × E3 => p.1 + p.2) '' (A₀ ×ˢ A₀) := by
     ext z
@@ -339,8 +339,8 @@ theorem one_fifth_le_convexityDefect_sum :
   have hfin : Metric.hausdorffEDist (convexHull ℝ S) S ≠ ⊤ :=
     Metric.hausdorffEDist_ne_top_of_nonempty_of_bounded
       hconv_nonempty hS_nonempty hconv_bdd hS_bdd
-  have hinf_le : Metric.infDist pStar S ≤ Problem.convexityDefect S := by
-    unfold Problem.convexityDefect
+  have hinf_le : Metric.infDist pStar S ≤ DynFarkhiSpec.convexityDefect S := by
+    unfold DynFarkhiSpec.convexityDefect
     rw [Metric.hausdorffDist_comm]
     exact Metric.infDist_le_hausdorffDist_of_mem pStar_mem_convexHull_sum hfin
   have hle_inf : (1 / 5 : ℝ) ≤ Metric.infDist pStar S :=
@@ -350,16 +350,16 @@ theorem one_fifth_le_convexityDefect_sum :
 /-- **Symmetric (`A = B`) Disproof in `ℝ³`**:
 `convexityDefect(A₀)^2 + convexityDefect(A₀)^2 < convexityDefect(A₀ + A₀)^2`. -/
 theorem symmetric_dyn_farkhi_counterexample_dim3 :
-    Problem.convexityDefect A₀ ^ 2 + Problem.convexityDefect A₀ ^ 2 <
-      Problem.convexityDefect (Set.image2 (· + ·) A₀ A₀) ^ 2 := by
-  have hd_nn : 0 ≤ Problem.convexityDefect A₀ := Metric.hausdorffDist_nonneg
-  have hd_le : Problem.convexityDefect A₀ ≤ 1 / 10 := convexityDefect_A₀_le
-  have hsum_ge : (1 / 5 : ℝ) ≤ Problem.convexityDefect (Set.image2 (· + ·) A₀ A₀) :=
+    DynFarkhiSpec.convexityDefect A₀ ^ 2 + DynFarkhiSpec.convexityDefect A₀ ^ 2 <
+      DynFarkhiSpec.convexityDefect (Set.image2 (· + ·) A₀ A₀) ^ 2 := by
+  have hd_nn : 0 ≤ DynFarkhiSpec.convexityDefect A₀ := Metric.hausdorffDist_nonneg
+  have hd_le : DynFarkhiSpec.convexityDefect A₀ ≤ 1 / 10 := convexityDefect_A₀_le
+  have hsum_ge : (1 / 5 : ℝ) ≤ DynFarkhiSpec.convexityDefect (Set.image2 (· + ·) A₀ A₀) :=
     one_fifth_le_convexityDefect_sum
   nlinarith
 
-/-- **Disproof of the Dyn–Farkhi Conjecture (`Problem.Target`)**. -/
-theorem dyn_farkhi_disproved : Problem.Target := by
+/-- **Disproof of the Dyn–Farkhi Conjecture (`DynFarkhiSpec.Target`)**. -/
+theorem dyn_farkhi_disproved : DynFarkhiSpec.Target := by
   intro hConj
   have h3 := hConj 3 (by norm_num) A₀ A₀ nonempty_A₀ isCompact_A₀ nonempty_A₀ isCompact_A₀
   linarith [symmetric_dyn_farkhi_counterexample_dim3]
