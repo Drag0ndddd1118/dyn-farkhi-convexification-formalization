@@ -245,7 +245,7 @@ lemma pStar_mem_convexHull_sum :
   have heq : ∑ i ∈ (Finset.univ : Finset (Fin 3)), w i • z i = pStar := by
     apply ext_pt3
     · simp [w, z, u₁, u₂, u₃, pStar, v₁, v₂, v₃, e₃, Fin.sum_univ_three]; ring
-    · simp [w, z, u₁, u₂, u₃, pStar, v₁, v₂, v₃, e₃, Fin.sum_univ_three]; ring
+    · simp [w, z, u₁, u₂, u₃, pStar, v₁, v₂, v₃, e₃, Fin.sum_univ_three]
     · simp [w, z, u₁, u₂, u₃, pStar, v₁, v₂, v₃, e₃, Fin.sum_univ_three]; ring
   rw [← heq]
   exact hcomb
@@ -314,7 +314,8 @@ lemma dist_pStar_sum_ge {z : E3} (hz : z ∈ Set.image2 (· + ·) A₀ A₀) :
     rw [hp2]
     nlinarith [sq_nonneg (pStar.ofLp 0 - (a₁ + a₂).ofLp 0),
                sq_nonneg (pStar.ofLp 1 - (a₁ + a₂).ofLp 1)]
-  · rw [add_comm]
+  · change (1 / 25 : ℝ) ≤ dist pStar (a₁ + a₂) ^ 2
+    rw [add_comm]
     exact dist_pStar_vertex_add_T_sq h2V h1T
   · exact dist_pStar_vertex_add_T_sq h1V h2T
   · exact dist_pStar_two_vertices_sq h1V h2V
@@ -324,7 +325,7 @@ theorem one_fifth_le_convexityDefect_sum :
   let S : Set E3 := Set.image2 (· + ·) A₀ A₀
   have hS_eq : S = (fun p : E3 × E3 => p.1 + p.2) '' (A₀ ×ˢ A₀) := by
     ext z
-    simp [S, Set.mem_image2, Prod.exists]
+    simp [S]
   have hS_compact : IsCompact S := by
     rw [hS_eq]
     exact (isCompact_A₀.prod isCompact_A₀).image continuous_add
